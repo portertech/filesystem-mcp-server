@@ -16,6 +16,7 @@ type FileInfo struct {
 	IsDirectory bool   `json:"isDirectory"`
 	IsFile      bool   `json:"isFile"`
 	Permissions string `json:"permissions"`
+	Characters  any    `json:"characters,omitempty"`
 }
 
 func (f FileInfo) String() string {

@@ -1,9 +1,11 @@
 package tools
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"time"
 
@@ -21,6 +23,39 @@ func NewGetFileInfoTool(reg *registry.Registry) mcp.Tool {
 		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithString("path", mcp.Description("Path to the file or directory"), mcp.Required()),
 	)
+}
+
+// CountFileCharacters counts Unicode code points, stopping after the limit.
+func CountFileCharacters(path string) (any, error) {
+	const max_character_count = 100000
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+
+	reader := bufio.NewReader(file)
+	count := 0
+
+	for count <= max_character_count {
+		_, _, err := reader.ReadRune()
+
+		if err == io.EOF {
+			return count, nil
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		count++
+
+		if count > max_character_count {
+			return ">100000", nil
+		}
+	}
+
+	return ">100000", nil
 }
 
 // HandleGetFileInfo handles the get_file_info tool.
@@ -43,6 +78,18 @@ func HandleGetFileInfo(ctx context.Context, reg *registry.Registry, request mcp.
 		IsDirectory: info.IsDir(),
 		IsFile:      !info.IsDir(),
 		Permissions: fmt.Sprintf("%04o", info.Mode().Perm()),
+	}
+
+	// Count characters for files, but not directories.
+	if !info.IsDir() {
+		characters, err := CountFileCharacters(resolvedPath)
+		if err != nil {
+			return mcp.NewToolResultError(
+				fmt.Errorf("failed to count file characters: %w", err).Error(),
+			), nil
+		}
+
+		fileInfo.Characters = characters
 	}
 
 	jsonResult, err := json.MarshalIndent(fileInfo, "", "  ")

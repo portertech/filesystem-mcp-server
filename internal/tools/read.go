@@ -20,10 +20,10 @@ import (
 // concurrency for batch operations.
 const maxConcurrentReads = 10
 
-// NewReadTextFileTool creates the read_text_file tool.
-func NewReadTextFileTool(reg *registry.Registry) mcp.Tool {
+// NewReadTextFileTool creates the read_file tool.
+func NewReadFileTool(reg *registry.Registry) mcp.Tool {
 	return mcp.NewTool(
-		"read_text_file",
+		"read_file",
 		mcp.WithDescription("Read the contents of a text file. Supports head/tail or start_line/end_line for partial reads."),
 		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithString("path", mcp.Description("Path to the file to read"), mcp.Required()),
@@ -35,8 +35,8 @@ func NewReadTextFileTool(reg *registry.Registry) mcp.Tool {
 	)
 }
 
-// HandleReadTextFile handles the read_text_file tool.
-func HandleReadTextFile(ctx context.Context, reg *registry.Registry, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+// HandleReadFile handles the read_file tool.
+func HandleReadFile(ctx context.Context, reg *registry.Registry, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	path := cast.ToString(request.Params.Arguments["path"])
 	head := cast.ToInt(request.Params.Arguments["head"])
 	tail := cast.ToInt(request.Params.Arguments["tail"])
@@ -98,41 +98,6 @@ func HandleReadTextFile(ctx context.Context, reg *registry.Registry, request mcp
 	}
 
 	return mcp.NewToolResultText(content), nil
-}
-
-// NewReadFileTool creates the read_file tool (deprecated alias for read_text_file).
-func NewReadFileTool(reg *registry.Registry) mcp.Tool {
-	return mcp.NewTool(
-		"read_file",
-		mcp.WithDescription("Read the contents of a file. Deprecated: use read_text_file instead."),
-		mcp.WithReadOnlyHintAnnotation(true),
-		mcp.WithString("path", mcp.Description("Path to the file to read"), mcp.Required()),
-	)
-}
-
-// HandleReadFile handles the read_file tool.
-func HandleReadFile(ctx context.Context, reg *registry.Registry, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-	path := cast.ToString(request.Params.Arguments["path"])
-
-	resolvedPath, err := reg.Validate(path)
-	if err != nil {
-		return mcp.NewToolResultError(fmt.Errorf("path validation failed: %w", err).Error()), nil
-	}
-
-	info, err := os.Stat(resolvedPath)
-	if err != nil {
-		return mcp.NewToolResultError(fmt.Errorf("failed to stat file: %w", err).Error()), nil
-	}
-	if info.IsDir() {
-		return mcp.NewToolResultError("path is a directory, not a file"), nil
-	}
-
-	data, err := os.ReadFile(resolvedPath)
-	if err != nil {
-		return mcp.NewToolResultError(fmt.Errorf("failed to read file: %w", err).Error()), nil
-	}
-
-	return mcp.NewToolResultText(string(data)), nil
 }
 
 // NewReadMultipleFilesTool creates the read_multiple_files tool.

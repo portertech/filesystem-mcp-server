@@ -38,20 +38,15 @@ func New(reg *registry.Registry, logger *slog.Logger) *Server {
 
 // registerTools registers all filesystem tools with the MCP server.
 func (s *Server) registerTools() {
+	tool_count := 0
 	// Read tools
-	s.mcpServer.AddTool(
-		tools.NewReadTextFileTool(s.registry),
-		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			return tools.HandleReadTextFile(ctx, s.registry, req)
-		},
-	)
-
 	s.mcpServer.AddTool(
 		tools.NewReadFileTool(s.registry),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			return tools.HandleReadFile(ctx, s.registry, req)
 		},
 	)
+	tool_count++
 
 	s.mcpServer.AddTool(
 		tools.NewReadMultipleFilesTool(s.registry),
@@ -59,6 +54,7 @@ func (s *Server) registerTools() {
 			return tools.HandleReadMultipleFiles(ctx, s.registry, req)
 		},
 	)
+	tool_count++
 
 	s.mcpServer.AddTool(
 		tools.NewReadMediaFileTool(s.registry),
@@ -66,6 +62,7 @@ func (s *Server) registerTools() {
 			return tools.HandleReadMediaFile(ctx, s.registry, req)
 		},
 	)
+	tool_count++
 
 	// Write tools
 	s.mcpServer.AddTool(
@@ -74,6 +71,7 @@ func (s *Server) registerTools() {
 			return tools.HandleWriteFile(ctx, s.registry, req)
 		},
 	)
+	tool_count++
 
 	s.mcpServer.AddTool(
 		tools.NewEditFileTool(s.registry),
@@ -81,6 +79,7 @@ func (s *Server) registerTools() {
 			return tools.HandleEditFile(ctx, s.registry, req)
 		},
 	)
+	tool_count++
 
 	// Copy tool
 	s.mcpServer.AddTool(
@@ -89,6 +88,7 @@ func (s *Server) registerTools() {
 			return tools.HandleCopyFile(ctx, s.registry, req)
 		},
 	)
+	tool_count++
 
 	// Delete tools
 	s.mcpServer.AddTool(
@@ -97,6 +97,7 @@ func (s *Server) registerTools() {
 			return tools.HandleDeleteFile(ctx, s.registry, req)
 		},
 	)
+	tool_count++
 
 	s.mcpServer.AddTool(
 		tools.NewDeleteDirectoryTool(s.registry),
@@ -104,6 +105,7 @@ func (s *Server) registerTools() {
 			return tools.HandleDeleteDirectory(ctx, s.registry, req)
 		},
 	)
+	tool_count++
 
 	// Directory tools
 	s.mcpServer.AddTool(
@@ -112,6 +114,7 @@ func (s *Server) registerTools() {
 			return tools.HandleCreateDirectory(ctx, s.registry, req)
 		},
 	)
+	tool_count++
 
 	s.mcpServer.AddTool(
 		tools.NewListDirectoryTool(s.registry),
@@ -119,6 +122,7 @@ func (s *Server) registerTools() {
 			return tools.HandleListDirectory(ctx, s.registry, req)
 		},
 	)
+	tool_count++
 
 	s.mcpServer.AddTool(
 		tools.NewListDirectoryWithSizesTool(s.registry),
@@ -126,6 +130,7 @@ func (s *Server) registerTools() {
 			return tools.HandleListDirectoryWithSizes(ctx, s.registry, req)
 		},
 	)
+	tool_count++
 
 	s.mcpServer.AddTool(
 		tools.NewDirectoryTreeTool(s.registry),
@@ -133,6 +138,7 @@ func (s *Server) registerTools() {
 			return tools.HandleDirectoryTree(ctx, s.registry, req)
 		},
 	)
+	tool_count++
 
 	// Move tool
 	s.mcpServer.AddTool(
@@ -141,6 +147,7 @@ func (s *Server) registerTools() {
 			return tools.HandleMoveFile(ctx, s.registry, req)
 		},
 	)
+	tool_count++
 
 	// Search tool
 	s.mcpServer.AddTool(
@@ -149,6 +156,7 @@ func (s *Server) registerTools() {
 			return tools.HandleSearchFiles(ctx, s.registry, req)
 		},
 	)
+	tool_count++
 
 	// Info tools
 	s.mcpServer.AddTool(
@@ -157,6 +165,7 @@ func (s *Server) registerTools() {
 			return tools.HandleGetFileInfo(ctx, s.registry, req)
 		},
 	)
+	tool_count++
 
 	s.mcpServer.AddTool(
 		tools.NewListAllowedDirectoriesTool(s.registry),
@@ -164,8 +173,9 @@ func (s *Server) registerTools() {
 			return tools.HandleListAllowedDirectories(ctx, s.registry, req)
 		},
 	)
+	tool_count++
 
-	s.logger.Info("registered tools", "count", 17)
+	s.logger.Info("registered tools", "count", tool_count)
 }
 
 // Run starts the server with stdio transport.
