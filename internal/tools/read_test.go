@@ -20,7 +20,7 @@ func setupTestRegistry(t *testing.T) (*registry.Registry, string) {
 	return reg, tmpDir
 }
 
-func TestHandleReadTextFile(t *testing.T) {
+func TestHandleReadFile(t *testing.T) {
 	reg, tmpDir := setupTestRegistry(t)
 
 	testFile := filepath.Join(tmpDir, "test.txt")
@@ -66,7 +66,7 @@ func TestHandleReadTextFile(t *testing.T) {
 			request := mcp.CallToolRequest{}
 			request.Params.Arguments = tt.args
 
-			result, err := HandleReadTextFile(context.Background(), reg, request)
+			result, err := HandleReadFile(context.Background(), reg, request)
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
@@ -144,7 +144,7 @@ func TestHandleReadMultipleFilesJSON(t *testing.T) {
 	}
 }
 
-func TestHandleReadTextFileWithLineNumbers(t *testing.T) {
+func TestHandleReadFileWithLineNumbers(t *testing.T) {
 	reg, tmpDir := setupTestRegistry(t)
 
 	testFile := filepath.Join(tmpDir, "test.txt")
@@ -180,7 +180,7 @@ func TestHandleReadTextFileWithLineNumbers(t *testing.T) {
 			request := mcp.CallToolRequest{}
 			request.Params.Arguments = tt.args
 
-			result, err := HandleReadTextFile(context.Background(), reg, request)
+			result, err := HandleReadFile(context.Background(), reg, request)
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
@@ -206,7 +206,7 @@ func TestHandleReadTextFileWithLineNumbers(t *testing.T) {
 	}
 }
 
-func TestHandleReadTextFileWithLineNumbersEmptyFile(t *testing.T) {
+func TestHandleReadFileWithLineNumbersEmptyFile(t *testing.T) {
 	reg, tmpDir := setupTestRegistry(t)
 
 	emptyFile := filepath.Join(tmpDir, "empty.txt")
@@ -217,7 +217,7 @@ func TestHandleReadTextFileWithLineNumbersEmptyFile(t *testing.T) {
 	request := mcp.CallToolRequest{}
 	request.Params.Arguments = map[string]any{"path": emptyFile, "line_numbers": true}
 
-	result, err := HandleReadTextFile(context.Background(), reg, request)
+	result, err := HandleReadFile(context.Background(), reg, request)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -241,7 +241,7 @@ func TestHandleReadTextFileWithLineNumbersEmptyFile(t *testing.T) {
 	}
 }
 
-func TestHandleReadTextFileWithLineRange(t *testing.T) {
+func TestHandleReadFileWithLineRange(t *testing.T) {
 	reg, tmpDir := setupTestRegistry(t)
 
 	testFile := filepath.Join(tmpDir, "test.txt")
@@ -288,7 +288,7 @@ func TestHandleReadTextFileWithLineRange(t *testing.T) {
 			request := mcp.CallToolRequest{}
 			request.Params.Arguments = tt.args
 
-			result, err := HandleReadTextFile(context.Background(), reg, request)
+			result, err := HandleReadFile(context.Background(), reg, request)
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
@@ -320,7 +320,7 @@ func TestHandleReadTextFileWithLineRange(t *testing.T) {
 	}
 }
 
-func TestHandleReadTextFileFollowsSymlinksWithinAllowed(t *testing.T) {
+func TestHandleReadFileFollowsSymlinksWithinAllowed(t *testing.T) {
 	reg, tmpDir := setupTestRegistry(t)
 
 	// Create a real file
@@ -339,7 +339,7 @@ func TestHandleReadTextFileFollowsSymlinksWithinAllowed(t *testing.T) {
 	request := mcp.CallToolRequest{}
 	request.Params.Arguments = map[string]any{"path": linkFile}
 
-	result, err := HandleReadTextFile(context.Background(), reg, request)
+	result, err := HandleReadFile(context.Background(), reg, request)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

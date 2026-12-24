@@ -4,7 +4,7 @@ A secure, high-performance [Model Context Protocol](https://modelcontextprotocol
 
 ## Features
 
-- **17 filesystem tools** for comprehensive file operations
+- **16 filesystem tools** for comprehensive file operations
 - **Secure by default**: Only operates within explicitly allowed directories
 - **Symlink attack prevention**: Resolves symlinks and validates targets
 - **Streaming support**: Memory-efficient handling of large files
@@ -58,7 +58,7 @@ filesystem -list /path/to/dir
 
 ## Available Tools
 
-### `read_text_file`
+### `read_file`
 
 Read the contents of a text file with optional partial read and line numbers.
 
@@ -93,16 +93,6 @@ Read the contents of a text file with optional partial read and line numbers.
 ```
 
 **Returns**: File contents as text, optionally with line numbers prefixed
-
-### `read_file`
-
-Read the complete contents of a file. *Deprecated: use `read_text_file` instead.*
-
-**Parameters**:
-
-- `path` (required): Path to the file to read
-
-**Returns**: File contents as text
 
 ### `read_multiple_files`
 
@@ -256,21 +246,22 @@ Recursively search for files matching a glob pattern.
 
 ### `get_file_info`
 
-Get detailed metadata about a file or directory.
+Get detailed information about a file or directory.
 
 **Parameters**:
 
 - `path` (required): Path to the file or directory
 
-**Returns**: Metadata including:
+**Returns**: Information including:
 
-- `size`: Size in bytes
+- `size`: File size in bytes
 - `created`: Creation timestamp
 - `modified`: Last modification timestamp
 - `accessed`: Last access timestamp
 - `isDirectory`: Whether path is a directory
 - `isFile`: Whether path is a file
 - `permissions`: Unix permission string
+- `characters`: Number of characters in the file, including spaces, tabs, and newline characters. If the file contains more than 100,000 characters, returns `>100000` instead of counting the entire file.
 
 ### `list_allowed_directories`
 
@@ -286,8 +277,7 @@ This server sets [MCP Tool Annotations](https://modelcontextprotocol.io/specific
 
 | Tool                        | readOnlyHint | idempotentHint | destructiveHint | Notes                                       |
 |-----------------------------|--------------|----------------|-----------------|---------------------------------------------|
-| `read_text_file`            | `true`       | –              | –               | Pure read                                   |
-| `read_file`                 | `true`       | –              | –               | Pure read (deprecated)                      |
+| `read_file`                 | `true`       | –              | –               | Pure read                                   |
 | `read_multiple_files`       | `true`       | –              | –               | Pure read                                   |
 | `read_media_file`           | `true`       | –              | –               | Pure read                                   |
 | `list_directory`            | `true`       | –              | –               | Pure read                                   |
@@ -394,7 +384,6 @@ Symlinks are handled consistently across all tools to balance usability with sec
 
 | Tool | Root Path | During Traversal |
 |------|-----------|------------------|
-| `read_text_file` | Follows symlinks | N/A |
 | `read_file` | Follows symlinks | N/A |
 | `read_multiple_files` | Follows symlinks | N/A |
 | `read_media_file` | Follows symlinks | N/A |
@@ -406,6 +395,7 @@ Symlinks are handled consistently across all tools to balance usability with sec
 | `delete_directory` | Rejects symlinks | Rejects if directory contains symlinks |
 | `create_directory` | Rejects symlinks in path | N/A |
 | `list_directory` | Follows symlinks | Shows symlinks as entries |
+| `list_allowed_directories` | Follows symlinks | Shows symlinks as entries |
 | `list_directory_with_sizes` | Follows symlinks | Shows symlinks as entries |
 | `directory_tree` | Follows symlinks | Skips symlinked entries |
 | `search_files` | Follows symlinks | Skips symlinked files/directories |
@@ -443,3 +433,7 @@ make build
 ## License
 
 MIT
+
+## Credits
+
+Original by [portertech](https://github.com/portertech), modified by [Chris6ix](https://github.com/Chris6ix).
