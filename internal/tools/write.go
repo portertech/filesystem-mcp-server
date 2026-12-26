@@ -39,7 +39,7 @@ func HandleWriteFile(ctx context.Context, reg *registry.Registry, request mcp.Ca
 	}
 
 	// Create parent directories if needed
-	dir := filepath.Dir(path)
+	dir := filepath.Dir(resolvedPath)
 	if err := safeMkdirAll(dir, 0755, reg.Get()); err != nil {
 		return mcp.NewToolResultError(fmt.Errorf("failed to create directories: %w", err).Error()), nil
 	}

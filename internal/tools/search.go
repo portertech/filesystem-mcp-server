@@ -101,7 +101,7 @@ func HandleSearchFiles(ctx context.Context, reg *registry.Registry, request mcp.
 
 		// Check match
 		if relPath != "." && matchesAny(matchGlobs, relPath) {
-			matches = append(matches, walkPath)
+			matches = append(matches, filepath.ToSlash(walkPath))
 		}
 
 		return nil
