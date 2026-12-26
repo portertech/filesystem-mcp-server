@@ -9,25 +9,36 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	// Build the binary before running tests
-	cmd := exec.Command("go", "build", "-o", "filesystem-test-binary", ".")
+	binaryName := "filesystem-test-binary"
+	if os.PathSeparator == '\\' {
+		binaryName += ".exe"
+	}
+
+	cmd := exec.Command("go", "build", "-o", binaryName, ".")
 	cmd.Dir = "."
 	if err := cmd.Run(); err != nil {
 		panic("failed to build test binary: " + err.Error())
 	}
+
 	code := m.Run()
-	os.Remove("filesystem-test-binary")
+	os.Remove(binaryName)
 	os.Exit(code)
 }
 
 func binaryPath(t *testing.T) string {
 	t.Helper()
-	// Get the directory of the test file
+
 	wd, err := os.Getwd()
 	if err != nil {
 		t.Fatalf("failed to get working directory: %v", err)
 	}
-	return filepath.Join(wd, "filesystem-test-binary")
+
+	binaryName := "filesystem-test-binary"
+	if os.PathSeparator == '\\' {
+		binaryName += ".exe"
+	}
+
+	return filepath.Join(wd, binaryName)
 }
 
 func TestVersionFlag(t *testing.T) {

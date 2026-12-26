@@ -18,7 +18,31 @@ var (
 	ErrNullByte               = errors.New("path contains null byte")
 	ErrEmptyPath              = errors.New("path is empty")
 	ErrNoValidAncestor        = errors.New("no valid ancestor found within allowed directories")
+	ErrRelativePathAmbiguous  = errors.New("relative paths require exactly one allowed directory")
 )
+
+// ResolveInputPath resolves relative paths against the sole allowed directory.
+// Absolute paths are left unchanged and validated separately.
+func ResolveInputPath(path string, allowedDirs []string) (string, error) {
+	if path == "" {
+		return "", ErrEmptyPath
+	}
+
+	if pathutil.IsAbsolute(path) {
+		return path, nil
+	}
+
+	if len(allowedDirs) != 1 {
+		return "", ErrRelativePathAmbiguous
+	}
+
+	baseDir, err := pathutil.NormalizePath(allowedDirs[0])
+	if err != nil {
+		return "", err
+	}
+
+	return filepath.Join(baseDir, path), nil
+}
 
 // ValidatePath validates that a path is within allowed directories and safe to access.
 // It returns the resolved absolute path if valid.
@@ -36,6 +60,12 @@ func ValidatePathWithResolved(path string, allowedDirs []string, resolvedAllowed
 	// Check for null bytes (path injection attack)
 	if strings.ContainsRune(path, 0) {
 		return "", ErrNullByte
+	}
+
+	// Resolve relative paths against the allowed workspace.
+	path, err := ResolveInputPath(path, allowedDirs)
+	if err != nil {
+		return "", err
 	}
 
 	// Normalize the path
@@ -96,6 +126,11 @@ func ValidateFinalPath(path string, allowedDirs []string) (string, error) {
 		return "", ErrNullByte
 	}
 
+	path, err := ResolveInputPath(path, allowedDirs)
+	if err != nil {
+		return "", err
+	}
+
 	normalizedPath, err := pathutil.NormalizePath(path)
 	if err != nil {
 		return "", err
@@ -131,6 +166,11 @@ func ValidateFinalPathForCreation(path string, allowedDirs []string) (string, er
 
 	if strings.ContainsRune(path, 0) {
 		return "", ErrNullByte
+	}
+
+	path, err := ResolveInputPath(path, allowedDirs)
+	if err != nil {
+		return "", err
 	}
 
 	normalizedPath, err := pathutil.NormalizePath(path)
@@ -305,6 +345,11 @@ func ValidatePathForCreationWithResolved(path string, allowedDirs []string, reso
 
 	if strings.ContainsRune(path, 0) {
 		return "", ErrNullByte
+	}
+
+	path, err := ResolveInputPath(path, allowedDirs)
+	if err != nil {
+		return "", err
 	}
 
 	normalizedPath, err := pathutil.NormalizePath(path)

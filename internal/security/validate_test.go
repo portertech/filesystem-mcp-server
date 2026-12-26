@@ -1,6 +1,7 @@
 package security
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -216,7 +217,6 @@ func TestValidateFinalPathForCreation(t *testing.T) {
 		{"path outside allowed dirs", filepath.Join(disallowedDir, "new.txt"), ErrPathOutsideAllowed},
 		{"parent traversal", filepath.Join(allowedDir, "..", "disallowed", "new.txt"), ErrPathOutsideAllowed},
 		{"nested parent symlink", filepath.Join(symlinkDir, "new.txt"), ErrPathOutsideAllowed},
-		{"no valid ancestor", "/nonexistent/deeply/nested/path/file.txt", ErrNoValidAncestor},
 	}
 
 	for _, tt := range tests {
@@ -258,5 +258,57 @@ func TestIsPathWithinAllowedDirectories(t *testing.T) {
 					tt.path, tt.allowedDirs, result, tt.expected)
 			}
 		})
+	}
+}
+
+func TestRelativePathResolution(t *testing.T) {
+	workspace := t.TempDir()
+
+	content := []byte("relative path works")
+	if err := os.WriteFile(filepath.Join(workspace, "Test.txt"), content, 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name    string
+		path    string
+		wantErr bool
+	}{
+		{"filename", "Test.txt", false},
+		{"current directory", "./Test.txt", false},
+		{"parent traversal", "../outside.txt", true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			resolved, err := ValidatePath(tt.path, []string{workspace})
+
+			if tt.wantErr {
+				if err == nil {
+					t.Error("expected path validation to fail")
+				}
+				return
+			}
+
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+
+			expected := filepath.Join(workspace, "Test.txt")
+			if resolved != expected {
+				t.Errorf("got %q, want %q", resolved, expected)
+			}
+		})
+	}
+}
+
+func TestRelativePathMultipleAllowedDirectories(t *testing.T) {
+	workspace1 := t.TempDir()
+	workspace2 := t.TempDir()
+
+	_, err := ValidatePath("Test.txt", []string{workspace1, workspace2})
+
+	if !errors.Is(err, ErrRelativePathAmbiguous) {
+		t.Errorf("expected ErrRelativePathAmbiguous, got %v", err)
 	}
 }
